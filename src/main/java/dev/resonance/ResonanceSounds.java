@@ -12,18 +12,28 @@ import net.minecraftforge.registries.RegistryObject;
  * intentionally not bundled. Sound Workshop will let each client provide them.
  */
 public final class ResonanceSounds {
+    /**
+     * Fixed range lets clients attenuate the trader sound correctly beyond
+     * vanilla's default 16-block variable range. Server packet delivery is
+     * independently limited to the configured radius (maximum 128 blocks).
+     */
+    private static final float TRADER_SOUND_MAX_RANGE = 128.0F;
+
     public static final DeferredRegister<SoundEvent> SOUND_EVENTS =
             DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, ResonanceMod.MOD_ID);
 
     public static final RegistryObject<SoundEvent> TRADER_JUMPSCARE =
-            register("compramos");
+            SOUND_EVENTS.register("compramos", () -> SoundEvent.createFixedRangeEvent(
+                    new ResourceLocation(ResonanceMod.MOD_ID, "compramos"),
+                    TRADER_SOUND_MAX_RANGE
+            ));
     public static final RegistryObject<SoundEvent> LEASH_DISTANCE_ALARM =
-            register("ben_gelemem");
+            registerVariableRange("ben_gelemem");
 
     private ResonanceSounds() {
     }
 
-    private static RegistryObject<SoundEvent> register(String path) {
+    private static RegistryObject<SoundEvent> registerVariableRange(String path) {
         ResourceLocation id = new ResourceLocation(ResonanceMod.MOD_ID, path);
         return SOUND_EVENTS.register(path, () -> SoundEvent.createVariableRangeEvent(id));
     }

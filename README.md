@@ -21,16 +21,16 @@ The project is being built from a clean repository. The mod ID and package names
 - Sound Workshop supports item-specific break sounds.
 - Provide the operator-only test command `/resonance cooldown reset [player]` to clear one player's or all players' saved trader cooldowns.
 
-See the full Claude handoff / engineering specification for detailed behavior, edge cases, and test criteria. These are requirements, not claims that the features are already implemented.
+See the full engineering specification for detailed behavior, edge cases, and test criteria. These are requirements, not claims that the features are already implemented.
 
 ## Build
 GitHub Actions builds the mod on pushes and pull requests. The resulting JAR is uploaded as a workflow artifact.
 
 ## Server configuration
-Gameplay settings are stored in Forge's server config so the logical server remains authoritative. Trader encounter detection range defaults to 12 blocks and the nearby sound broadcast radius defaults to 24 blocks; both are configurable by the server owner. These are initial defaults and will be validated during multiplayer testing.
+Gameplay settings are stored in Forge's server config so the logical server remains authoritative. Trader encounter detection range defaults to 12 blocks and the nearby sound broadcast radius defaults to 24 blocks. Sound volume remains fixed at 1.0 independently of the configured broadcast radius.
 
 ## Automated tests
-The build runs JUnit tests for cooldown timing, including first encounter, active cooldown, exact expiry, zero cooldown, and a backwards system clock.
+The build runs JUnit tests for cooldown timing, including first encounter, active cooldown, exact expiry, zero cooldown, and a backwards system clock. It also tests the trader view-cone geometry.
 
 ## Current trader encounter implementation
-The first encounter detector targets Minecraft's vanilla `WanderingTrader`. A scare may trigger when that trader becomes newly visible within 12 blocks, inside the player's forward view cone, and with line of sight unobstructed. The per-player cooldown is persistent. The sound is emitted at the trader's position with a 24-block nearby broadcast radius; the trader itself remains the only visual scare. These initial distance/view-cone values are implementation defaults and will be checked in live multiplayer testing.
+The first encounter detector targets Minecraft's vanilla `WanderingTrader`. A scare may trigger when that trader becomes newly visible within the configured range, inside the player's forward view cone, and with line of sight unobstructed. The per-player cooldown is persistent. The sound is sent as a positional sound packet only to players inside the configured broadcast radius; the trader itself remains the only visual scare. These initial view-cone values will be checked in live multiplayer testing.

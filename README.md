@@ -19,7 +19,7 @@ The project is being built from a clean repository. The mod ID and package names
 - Sound Workshop displays original sound entries in white and modified entries in yellow.
 - Toggle controls show ON on the right in green and OFF on the left in red.
 - Sound Workshop supports item-specific break sounds.
-- Provide a test-only command to reset the trader jumpscare cooldown.
+- Provide the operator-only test command `/resonance cooldown reset [player]` to clear one player's or all players' saved trader cooldowns.
 
 See the full Claude handoff / engineering specification for detailed behavior, edge cases, and test criteria. These are requirements, not claims that the features are already implemented.
 

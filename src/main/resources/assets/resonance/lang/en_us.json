@@ -14,6 +14,8 @@
   "screen.resonance.category.events": "Events",
   "screen.resonance.category.all": "All",
   "screen.resonance.play_original": "Play original",
+  "screen.resonance.choose_ogg": "Choose custom OGG",
+  "screen.resonance.reset_override": "Restore original",
   "screen.resonance.catalog_count": "Matching sounds: %s",
   "screen.resonance.page": "Page %s / %s",
   "screen.resonance.selected": "Selected: %s",

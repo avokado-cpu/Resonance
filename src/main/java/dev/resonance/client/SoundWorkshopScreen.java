@@ -132,7 +132,10 @@ public final class SoundWorkshopScreen extends Screen {
             SoundCatalog.Entry entry = filtered.get(i);
             int row = i - start;
             int y = top + 82 + row * 30;
-            Button button = Button.builder(Component.literal(entry.displayName()), pressed -> {
+            boolean modified = SoundPackManager.hasOverride(entry.id());
+            Component rowLabel = Component.literal(entry.displayName()).withStyle(style ->
+                    style.withColor(modified ? 0xFFFFD27A : 0xFFFFFFFF));
+            Button button = Button.builder(rowLabel, pressed -> {
                 this.selected = entry;
                 this.statusMessage = "";
                 updateSelectionActions();
@@ -220,9 +223,10 @@ public final class SoundWorkshopScreen extends Screen {
             int row = i - start;
             int y = top + 88 + row * 30;
             boolean active = this.selected == entry;
+            boolean modified = SoundPackManager.hasOverride(entry.id());
             graphics.drawString(this.font, entry.technicalId(), left + 465, y + 7,
-                    active ? 0xFFFFD27A : 0xFF9BA6B5, false);
-            if (active && SoundPackManager.hasOverride(entry.id())) {
+                    modified ? 0xFFFFD27A : 0xFFFFFFFF, false);
+            if (active && modified) {
                 graphics.fill(left + 18, y + 4, left + 20, y + 20, 0xFFFFD27A);
             }
         }

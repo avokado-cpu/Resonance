@@ -66,7 +66,11 @@ public final class TraderEncounterHandler {
                 continue;
             }
 
-            if (lookDirection.dot(toTrader.normalize()) < VIEW_CONE_DOT_THRESHOLD) {
+            if (!TraderEncounterMath.isWithinViewCone(
+                    lookDirection.x, lookDirection.y, lookDirection.z,
+                    toTrader.x, toTrader.y, toTrader.z,
+                    VIEW_CONE_DOT_THRESHOLD
+            )) {
                 continue;
             }
 

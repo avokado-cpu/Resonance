@@ -14,6 +14,7 @@ import net.minecraft.world.entity.npc.WanderingTrader;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -106,7 +107,6 @@ public final class TraderEncounterHandler {
      */
     private static void broadcastTraderSound(ServerLevel level, WanderingTrader trader) {
         double radius = ResonanceConfig.TRADER_SOUND_RADIUS.get();
-        double radiusSquared = radius * radius;
         ClientboundSoundPacket packet = new ClientboundSoundPacket(
                 ResonanceSounds.TRADER_JUMPSCARE.getHolder().orElseThrow(),
                 SoundSource.HOSTILE,
@@ -119,10 +119,20 @@ public final class TraderEncounterHandler {
         );
 
         for (ServerPlayer nearbyPlayer : level.players()) {
-            if (nearbyPlayer.distanceToSqr(trader) <= radiusSquared) {
+            if (SoundRadiusMath.isWithinRadius(
+                    nearbyPlayer.getX() - trader.getX(),
+                    nearbyPlayer.getY() - trader.getY(),
+                    nearbyPlayer.getZ() - trader.getZ(),
+                    radius
+            )) {
                 nearbyPlayer.connection.send(packet);
             }
         }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
+        PREVIOUSLY_VISIBLE.remove(event.getEntity().getUUID());
     }
 
     @SubscribeEvent

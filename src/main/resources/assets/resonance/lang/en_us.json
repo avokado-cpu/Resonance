@@ -1,0 +1,21 @@
+{
+  "key.categories.resonance": "Resonance",
+  "key.resonance.open_workshop": "Open Sound Workshop",
+  "screen.resonance.sound_workshop": "Sound Workshop",
+  "screen.resonance.search": "Search sounds",
+  "screen.resonance.search_hint": "Name or technical ID...",
+  "screen.resonance.category": "Category: %s",
+  "screen.resonance.category.player": "Player",
+  "screen.resonance.category.mobs": "Mobs",
+  "screen.resonance.category.blocks": "Blocks",
+  "screen.resonance.category.items": "Items",
+  "screen.resonance.category.explosions": "Explosions",
+  "screen.resonance.category.music": "Music",
+  "screen.resonance.category.events": "Events",
+  "screen.resonance.category.all": "All",
+  "screen.resonance.play_original": "Play original",
+  "screen.resonance.catalog_count": "Matching sounds: %s",
+  "screen.resonance.page": "Page %s / %s",
+  "screen.resonance.selected": "Selected: %s",
+  "screen.resonance.preview_hint": "Select a sound to preview its original version."
+}

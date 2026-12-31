@@ -25,3 +25,9 @@ See the full Claude handoff / engineering specification for detailed behavior, e
 
 ## Build
 GitHub Actions builds the mod on pushes and pull requests. The resulting JAR is uploaded as a workflow artifact.
+
+## Server configuration
+Gameplay settings are stored in Forge's server config so the logical server remains authoritative. Trader encounter detection range defaults to 12 blocks and the nearby sound broadcast radius defaults to 24 blocks; both are configurable by the server owner. These are initial defaults and will be validated during multiplayer testing.
+
+## Automated tests
+The build runs JUnit tests for cooldown timing, including first encounter, active cooldown, exact expiry, zero cooldown, and a backwards system clock.

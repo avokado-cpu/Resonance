@@ -13,7 +13,8 @@ The project is being built from a clean repository. The mod ID and package names
 ## Confirmed design requirements
 
 - The public mod/repository ships without custom audio assets. Users add their own sounds, including `compramos` and `ben_gelemem`, through Sound Workshop.
-- Trader jumpscare visual effect is shown only to the player who encounters the trader. Its sound is broadcast to nearby players as well.
+- The trader itself is the jumpscare. There is **no separate jumpscare visual effect or overlay**. When the player encounters the trader, the trader's own appearance/presence is the scare.
+- The jumpscare sound is broadcast to nearby players as well, not only to the player encountering the trader. It must not be broadcast server-wide.
 - Leash alarm plays only when a leash held by the player genuinely snaps due to distance; not for manual detachment or unrelated detach causes.
 - Sound Workshop displays original sound entries in white and modified entries in yellow.
 - Toggle controls show ON on the right in green and OFF on the left in red.

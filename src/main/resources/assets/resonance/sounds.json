@@ -1,0 +1,18 @@
+{
+  "compramos": {
+    "sounds": [
+      {
+        "name": "resonance:compramos",
+        "stream": false
+      }
+    ]
+  },
+  "ben_gelemem": {
+    "sounds": [
+      {
+        "name": "resonance:ben_gelemem",
+        "stream": false
+      }
+    ]
+  }
+}

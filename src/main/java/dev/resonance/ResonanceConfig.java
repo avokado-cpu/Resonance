@@ -9,7 +9,7 @@ import net.minecraftforge.common.ForgeConfigSpec;
  * implemented and validated against Forge 47.4.28.
  */
 public final class ResonanceConfig {
-    public static final ForgeConfigSpec COMMON_SPEC;
+    public static final ForgeConfigSpec SERVER_SPEC;
 
     public static final ForgeConfigSpec.IntValue PLAYER_TO_PLAYER_KNOCKBACK;
     public static final ForgeConfigSpec.IntValue NON_PLAYER_ATTACK_KNOCKBACK;
@@ -18,6 +18,8 @@ public final class ResonanceConfig {
 
     public static final ForgeConfigSpec.BooleanValue TRADER_JUMPSCARE_ENABLED;
     public static final ForgeConfigSpec.IntValue TRADER_JUMPSCARE_COOLDOWN_SECONDS;
+    public static final ForgeConfigSpec.IntValue TRADER_ENCOUNTER_RANGE;
+    public static final ForgeConfigSpec.IntValue TRADER_SOUND_RADIUS;
     public static final ForgeConfigSpec.BooleanValue LEASH_DISTANCE_ALARM_ENABLED;
 
     public static final ForgeConfigSpec.BooleanValue SERVER_FORCED_AUDIO;
@@ -48,6 +50,12 @@ public final class ResonanceConfig {
         TRADER_JUMPSCARE_COOLDOWN_SECONDS = builder
                 .comment("Minimum per-player cooldown in seconds. Cooldown expiry alone never triggers a scare.")
                 .defineInRange("traderJumpscareCooldownSeconds", 600, 600, 86400);
+        TRADER_ENCOUNTER_RANGE = builder
+                .comment("Maximum distance in blocks at which a newly encountered wandering trader can trigger the scare.")
+                .defineInRange("traderEncounterRange", 12, 4, 64);
+        TRADER_SOUND_RADIUS = builder
+                .comment("Nearby-player broadcast radius in blocks for the trader scare sound.")
+                .defineInRange("traderSoundRadius", 24, 4, 128);
         LEASH_DISTANCE_ALARM_ENABLED = builder
                 .comment("Play the leash alarm only for a verified distance-caused leash snap.")
                 .define("leashDistanceAlarmEnabled", true);
@@ -62,7 +70,7 @@ public final class ResonanceConfig {
                 .defineInRange("maxAudioTransferMb", 16, 1, 128);
         builder.pop();
 
-        COMMON_SPEC = builder.build();
+        SERVER_SPEC = builder.build();
     }
 
     private ResonanceConfig() {

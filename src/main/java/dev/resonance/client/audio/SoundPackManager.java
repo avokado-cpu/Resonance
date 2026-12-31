@@ -14,6 +14,10 @@ import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackSource;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -70,7 +74,7 @@ public final class SoundPackManager {
         }
 
         prepare();
-        String fileName = SoundNameNormalizer.normalize(sourceFile.getFileName().toString()) + ".ogg";
+        String fileName = uniqueFileName(soundId, sourceFile.getFileName().toString());
         Path destination = PACK_ROOT.resolve("assets").resolve("resonance")
                 .resolve("sounds").resolve("custom").resolve(fileName);
         Files.createDirectories(destination.getParent());
@@ -103,6 +107,21 @@ public final class SoundPackManager {
 
     public static void reloadClientResources() {
         Minecraft.getInstance().reloadResourcePacks();
+    }
+
+    private static String uniqueFileName(ResourceLocation soundId, String originalName) {
+        String base = SoundNameNormalizer.normalize(originalName);
+        if (base.length() > 36) {
+            base = base.substring(0, 36);
+        }
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256")
+                    .digest(soundId.toString().getBytes(StandardCharsets.UTF_8));
+            String suffix = HexFormat.of().formatHex(digest).substring(0, 10);
+            return base + "_" + suffix + ".ogg";
+        } catch (NoSuchAlgorithmException exception) {
+            throw new IllegalStateException("SHA-256 is unavailable.", exception);
+        }
     }
 
     private static void loadOverrides() throws IOException {

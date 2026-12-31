@@ -8,7 +8,6 @@ import dev.resonance.audio.OggVorbisValidator;
 import dev.resonance.audio.SoundNameNormalizer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.PathPackResources;
 import net.minecraft.server.packs.repository.Pack;
@@ -21,6 +20,7 @@ import java.nio.file.StandardCopyOption;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.stream.Stream;
 
 /**
  * Owns the client-only generated resource pack used to replace registered sounds.
@@ -48,15 +48,19 @@ public final class SoundPackManager {
             Files.createDirectories(PACK_ROOT);
             Files.writeString(PACK_ROOT.resolve("pack.mcmeta"),
                     "{\"pack\":{\"pack_format\":15,\"description\":\"Resonance Sound Workshop\"}}");
+            boolean firstLoad = !loaded;
             loadOverrides();
-            rebuildSoundDefinitions();
+            if (firstLoad) {
+                rebuildSoundDefinitions();
+            }
         } catch (IOException exception) {
             throw new IllegalStateException("Could not prepare the Resonance sound pack.", exception);
         }
     }
 
     public static synchronized String addOverride(ResourceLocation soundId, Path sourceFile) throws IOException {
-        if (soundId == null || sourceFile == null || !SoundNameNormalizer.hasOggExtension(sourceFile.getFileName().toString())) {
+        if (soundId == null || sourceFile == null || sourceFile.getFileName() == null
+                || !SoundNameNormalizer.hasOggExtension(sourceFile.getFileName().toString())) {
             throw new IOException("Choose an OGG file for a registered sound.");
         }
 
@@ -83,8 +87,7 @@ public final class SoundPackManager {
             return;
         }
         prepare();
-        String removed = OVERRIDES.remove(soundId.toString());
-        if (removed != null) {
+        if (OVERRIDES.remove(soundId.toString()) != null) {
             saveOverrides();
             rebuildSoundDefinitions();
         }
@@ -98,19 +101,8 @@ public final class SoundPackManager {
         return OVERRIDES.containsKey(soundId.toString());
     }
 
-    public static synchronized String overrideFileName(ResourceLocation soundId) {
-        if (soundId == null) {
-            return null;
-        }
-        prepare();
-        return OVERRIDES.get(soundId.toString());
-    }
-
     public static void reloadClientResources() {
-        Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft != null) {
-            minecraft.reloadResourcePacks();
-        }
+        Minecraft.getInstance().reloadResourcePacks();
     }
 
     private static void loadOverrides() throws IOException {
@@ -169,6 +161,20 @@ public final class SoundPackManager {
 
         Path assetsRoot = PACK_ROOT.resolve("assets");
         Files.createDirectories(assetsRoot);
+        try (Stream<Path> paths = Files.walk(assetsRoot)) {
+            paths.filter(path -> Files.isRegularFile(path)
+                            && "sounds.json".equals(path.getFileName().toString()))
+                    .forEach(path -> {
+                        try {
+                            Files.deleteIfExists(path);
+                        } catch (IOException exception) {
+                            throw new java.io.UncheckedIOException(exception);
+                        }
+                    });
+        } catch (java.io.UncheckedIOException exception) {
+            throw exception.getCause();
+        }
+
         for (Map.Entry<String, JsonObject> entry : namespaces.entrySet()) {
             Path soundsFile = assetsRoot.resolve(entry.getKey()).resolve("sounds.json");
             Files.createDirectories(soundsFile.getParent());

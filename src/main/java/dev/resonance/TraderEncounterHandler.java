@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -27,7 +28,7 @@ import net.minecraftforge.fml.LogicalSide;
 @Mod.EventBusSubscriber(modid = ResonanceMod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class TraderEncounterHandler {
     private static final double VIEW_CONE_DOT_THRESHOLD = 0.65D;
-    private static final float SOUND_VOLUME = 1.5F; // Vanilla server sound radius: volume * 16 = 24 blocks.
+    private static final float SOUND_VOLUME = 1.0F;
     private static final float SOUND_PITCH = 1.0F;
 
     /**
@@ -91,23 +92,37 @@ public final class TraderEncounterHandler {
                 if (TraderCooldownData.get(player.getServer()).tryStartCooldown(
                         player.getUUID(), nowMillis, cooldownMillis
                 )) {
-                    // A null excluded player means all nearby players hear it.
-                    // Volume 1.5 gives a 24-block server broadcast radius.
-                    level.playSound(
-                            null,
-                            trader.getX(),
-                            trader.getY(),
-                            trader.getZ(),
-                            ResonanceSounds.TRADER_JUMPSCARE.get(),
-                            SoundSource.HOSTILE,
-                            SOUND_VOLUME,
-                            SOUND_PITCH
-                    );
+                    broadcastTraderSound(level, trader);
                 }
             }
         }
 
         PREVIOUSLY_VISIBLE.put(player.getUUID(), currentlyVisible);
+    }
+
+    /**
+     * Sends one positional sound packet to each player inside the configured
+     * radius. Sound loudness stays at 1.0 rather than being coupled to range.
+     */
+    private static void broadcastTraderSound(ServerLevel level, WanderingTrader trader) {
+        double radius = ResonanceConfig.TRADER_SOUND_RADIUS.get();
+        double radiusSquared = radius * radius;
+        ClientboundSoundPacket packet = new ClientboundSoundPacket(
+                ResonanceSounds.TRADER_JUMPSCARE.getHolder().orElseThrow(),
+                SoundSource.HOSTILE,
+                trader.getX(),
+                trader.getY(),
+                trader.getZ(),
+                SOUND_VOLUME,
+                SOUND_PITCH,
+                level.random.nextLong()
+        );
+
+        for (ServerPlayer nearbyPlayer : level.players()) {
+            if (nearbyPlayer.distanceToSqr(trader) <= radiusSquared) {
+                nearbyPlayer.connection.send(packet);
+            }
+        }
     }
 
     @SubscribeEvent

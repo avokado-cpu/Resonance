@@ -24,17 +24,8 @@ public final class SoundPackRegistration {
         }
 
         SoundPackManager.prepare();
-        Pack.ResourcesSupplier resources = new Pack.ResourcesSupplier() {
-            @Override
-            public PackResources openPrimary(String packId) {
-                return new PathPackResources(packId, true, SoundPackManager.packRoot());
-            }
-
-            @Override
-            public PackResources openFull(String packId, Pack.Info info) {
-                return new PathPackResources(packId, true, SoundPackManager.packRoot());
-            }
-        };
+        Pack.ResourcesSupplier resources = packId ->
+                new PathPackResources(packId, true, SoundPackManager.packRoot());
 
         Pack pack = Pack.readMetaAndCreate(
                 "resonance_sound_workshop",

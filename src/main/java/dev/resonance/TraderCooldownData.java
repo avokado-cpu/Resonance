@@ -58,6 +58,21 @@ public final class TraderCooldownData extends SavedData {
         return elapsed < cooldownMillis;
     }
 
+    /**
+     * Atomically checks and starts a player's cooldown on the server thread.
+     *
+     * @return true when a new encounter may proceed; false when the player is
+     *         still on cooldown.
+     */
+    public boolean tryStartCooldown(UUID playerId, long nowMillis, long cooldownMillis) {
+        if (isOnCooldown(playerId, nowMillis, cooldownMillis)) {
+            return false;
+        }
+
+        recordEncounter(playerId, nowMillis);
+        return true;
+    }
+
     public void recordEncounter(UUID playerId, long nowMillis) {
         lastEncounterMillis.put(playerId, nowMillis);
         setDirty();

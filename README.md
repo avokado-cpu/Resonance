@@ -31,3 +31,6 @@ Gameplay settings are stored in Forge's server config so the logical server rema
 
 ## Automated tests
 The build runs JUnit tests for cooldown timing, including first encounter, active cooldown, exact expiry, zero cooldown, and a backwards system clock.
+
+## Current trader encounter implementation
+The first encounter detector targets Minecraft's vanilla `WanderingTrader`. A scare may trigger when that trader becomes newly visible within 12 blocks, inside the player's forward view cone, and with line of sight unobstructed. The per-player cooldown is persistent. The sound is emitted at the trader's position with a 24-block nearby broadcast radius; the trader itself remains the only visual scare. These initial distance/view-cone values are implementation defaults and will be checked in live multiplayer testing.

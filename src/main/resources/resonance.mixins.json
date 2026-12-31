@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.resonance.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "resonance.refmap.json",
+  "mixins": [
+    "PathfinderMobLeashMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

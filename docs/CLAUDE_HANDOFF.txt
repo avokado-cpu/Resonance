@@ -1,0 +1,39 @@
+RESONANCE — CLAUDE HANDOFF / PROJECT SPECIFICATION
+
+The complete handoff document is also attached in this chat as Resonance_Claude_Handoff.txt.
+This repository copy is intended as a durable project reference. It records the agreed
+requirements, constraints, risks, and acceptance test matrix as of 2026-12-31.
+
+Current state:
+- Clean Forge 1.20.1 / 47.4.28 / Java 17 skeleton exists.
+- The skeleton is not yet a playable feature-complete mod.
+- No successful GitHub Actions build or JAR artifact has yet been verified.
+- Do not reuse the old Mod-prototip source as the project base.
+- User cannot build locally; GitHub Actions must produce test JAR artifacts.
+
+Repository: https://github.com/avokado-cpu/Resonance
+Old prototype (reference only): https://github.com/avokado-cpu/Mod-prototip
+
+Key requirements:
+- Knockback: player-v-player 255; player-v-nonplayer vanilla; non-player attacker 510;
+  explosions 1020; environmental damage no custom impulse; exactly one impulse;
+  resistance override configurable and OFF by default.
+- Trader jumpscare: server-controlled, persistent per-player cooldown >= 10 minutes,
+  only on a genuinely new encounter; sound asset identifier compramos.
+- Leash alarm: exactly once only for distance-caused leash snap; sound identifier
+  ben_gelemem; never trigger for manual detach, death, logout, or unload.
+- Sound Workshop: polished in-game UI, dynamic vanilla/modded sound discovery,
+  search/categories/recent/modified, preview, file selection, toggle/reset, robust
+  OGG validation, safe reload, per-source audio lock.
+- Multiplayer sound modes: server-forced audio or server defaults with local
+  customization; secure chunked transfers, hashes, cache, limits, and validation.
+- No KubeJS, bundled FFmpeg, runtime code/executable downloads, obfuscation, or
+  bundled custom copyrighted audio.
+- Keep common/server code free of client-only class references. Test dedicated server.
+- Verify exact Forge 47.4.28 APIs before implementation; do not invent test results.
+- Resolve the platform-policy risk around non-disableable forced jumpscare before
+  public release.
+- Code license is undecided; ask user before choosing one.
+
+See the attached chat file for the full detailed technical requirements, old-prototype
+lessons, and test matrix.

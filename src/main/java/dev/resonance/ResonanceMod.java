@@ -9,6 +9,6 @@ public final class ResonanceMod {
     public static final String MOD_ID = "resonance";
 
     public ResonanceMod() {
-        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, ResonanceConfig.COMMON_SPEC);
+        ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, ResonanceConfig.SERVER_SPEC);
     }
 }

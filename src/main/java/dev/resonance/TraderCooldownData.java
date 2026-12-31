@@ -48,18 +48,15 @@ public final class TraderCooldownData extends SavedData {
     }
 
     public boolean isOnCooldown(UUID playerId, long nowMillis, long cooldownMillis) {
-        Long lastEncounter = lastEncounterMillis.get(playerId);
-        if (lastEncounter == null) {
-            return false;
-        }
-
-        // A backwards system-clock adjustment must not immediately bypass a cooldown.
-        long elapsed = nowMillis - lastEncounter;
-        return elapsed < cooldownMillis;
+        return CooldownPolicy.isOnCooldown(
+                lastEncounterMillis.get(playerId),
+                nowMillis,
+                cooldownMillis
+        );
     }
 
     /**
-     * Atomically checks and starts a player's cooldown on the server thread.
+     * Checks and starts a player's cooldown. Calls are expected on the logical server thread.
      *
      * @return true when a new encounter may proceed; false when the player is
      *         still on cooldown.

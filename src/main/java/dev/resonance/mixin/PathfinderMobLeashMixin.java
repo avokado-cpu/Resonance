@@ -7,9 +7,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.PathfinderMob;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.eventbus.api.Event;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -46,25 +43,24 @@ public abstract class PathfinderMobLeashMixin {
     }
 
     private void resonance$playDistanceSnapAlarm() {
-        if (!ResonanceConfig.LEASH_DISTANCE_ALARM_ENABLED.get()) {
-            return;
-        }
-
         PathfinderMob mob = (PathfinderMob) (Object) this;
         if (!mob.isLeashed()) {
             return;
         }
 
         Entity holder = mob.getLeashHolder();
-        if (!(holder instanceof ServerPlayer player)) {
+        boolean playerIsHolder = holder instanceof ServerPlayer;
+        float leashDistance = holder == null ? Float.NaN : mob.distanceTo(holder);
+
+        if (!LeashSnapPolicy.shouldPlayAlarm(
+                ResonanceConfig.LEASH_DISTANCE_ALARM_ENABLED.get(),
+                playerIsHolder,
+                leashDistance
+        )) {
             return;
         }
 
-        float leashDistance = mob.distanceTo(holder);
-        if (!LeashSnapPolicy.shouldPlayAlarm(true, true, leashDistance)) {
-            return;
-        }
-
+        ServerPlayer player = (ServerPlayer) holder;
         player.serverLevel().playSound(
                 null,
                 player,
